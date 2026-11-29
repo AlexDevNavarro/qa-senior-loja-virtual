@@ -48,6 +48,11 @@ module.exports = defineConfig({
         ...envConfig,
         environmentName: target,
         apiUrl: process.env.CYPRESS_API_URL || envConfig.apiUrl,
+        // Filtro por tag ad-hoc (ex.: --env grepTags=@api): quando ativo, nem abre
+        // os specs sem teste correspondente. Os portoes principais usam --spec por
+        // pasta (ver package.json); grep e so para recortes pontuais.
+        grepFilterSpecs: true,
+        grepOmitFiltered: true,
       };
 
       // eslint-disable-next-line global-require

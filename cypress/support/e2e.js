@@ -1,6 +1,9 @@
 // Suporte global carregado antes de cada spec.
 import './commands';
-import '@cypress/grep';
+import registerCypressGrep from '@cypress/grep';
+
+// @cypress/grep v4 exige registrar explicitamente no support (nao basta importar).
+registerCypressGrep();
 
 // Limpeza garantida: roda depois de CADA teste, passe ou falhe.
 // Mantem o ambiente compartilhado limpo e os testes independentes entre si.

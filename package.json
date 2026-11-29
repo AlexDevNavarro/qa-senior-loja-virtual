@@ -5,12 +5,13 @@
   "license": "MIT",
   "scripts": {
     "cy:open": "cypress open",
-    "test": "cypress run",
-    "test:smoke": "cypress run --env grepTags=@smoke",
-    "test:regression": "cypress run --env grepTags=@regression",
+    "test": "cypress run --spec 'cypress/e2e/smoke/**/*.cy.js,cypress/e2e/regression/**/*.cy.js'",
+    "test:all": "cypress run",
+    "test:smoke": "cypress run --spec 'cypress/e2e/smoke/**/*.cy.js'",
+    "test:regression": "cypress run --spec 'cypress/e2e/regression/**/*.cy.js'",
     "test:api": "cypress run --spec 'cypress/e2e/regression/api-contract/**/*.cy.js'",
     "test:known-defects": "cypress run --spec 'cypress/e2e/known-defects/**/*.cy.js'",
-    "test:staging": "cypress run --env configFile=staging",
+    "test:staging": "cypress run --spec 'cypress/e2e/smoke/**/*.cy.js,cypress/e2e/regression/**/*.cy.js' --env configFile=staging",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."

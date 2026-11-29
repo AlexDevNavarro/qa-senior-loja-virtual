@@ -52,7 +52,7 @@ npm install
 # 2. (opcional) variáveis locais — este site público não exige credenciais
 cp .env.example .env
 
-# 3. rodar a suíte inteira (headless)
+# 3. rodar o portão verde (smoke + regressão, headless)
 npm test
 
 # modo interativo (abre o Cypress)
@@ -68,11 +68,15 @@ viria de `.env` ou do cofre do CI, nunca commitado.
 
 | Script | O que faz |
 |---|---|
-| `npm test` | roda a suíte completa (headless) |
-| `npm run test:smoke` | só o smoke (`@smoke`) |
-| `npm run test:regression` | só regressão (`@regression`) |
+| `npm test` | portão verde: smoke + regressão (deve passar) |
+| `npm run test:all` | tudo, inclusive known-defects (então "falha" de propósito) |
+| `npm run test:smoke` | só o smoke |
+| `npm run test:regression` | só regressão |
 | `npm run test:api` | só o contrato de API |
 | `npm run test:known-defects` | reproduz os defeitos conhecidos (devem **falhar**) |
+
+> Filtro por tag ad-hoc (recorte que cruza pastas) continua disponível via
+> `@cypress/grep`, por exemplo `npx cypress run --env grepTags=@api`.
 | `npm run cy:open` | modo interativo |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier |
