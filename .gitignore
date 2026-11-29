@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Cypress - artefatos de execucao
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+cypress/results/
+
+# Variaveis de ambiente (NUNCA versionar credenciais)
+.env
+.env.*
+!.env.example
+cypress.env.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# SO / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Documento interno do desafio (nao republicar material do cliente)
+Desafio*.pdf
