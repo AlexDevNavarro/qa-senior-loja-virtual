@@ -11,7 +11,10 @@ import { buildUser } from '../../support/factories/userFactory';
  * Afirma o comportamento CORRETO (forcar HTTPS) -> FALHA hoje.
  */
 describe('DEF-008 - login e dado pessoal sem HTTPS', { tags: ['@known-defect'] }, () => {
-  const httpBase = () => Cypress.env('apiUrl').replace(/^https:/, 'http:').replace(/\/api$/, '');
+  const httpBase = () =>
+    Cypress.env('apiUrl')
+      .replace(/^https:/, 'http:')
+      .replace(/\/api$/, '');
 
   it('[FALHA ESPERADA] http://.../login deveria redirecionar para https', () => {
     cy.request({ url: `${httpBase()}/login`, followRedirect: false, failOnStatusCode: false }).then(

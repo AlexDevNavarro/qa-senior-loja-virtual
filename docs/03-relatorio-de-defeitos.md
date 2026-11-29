@@ -8,9 +8,11 @@
 Este documento volta para vocês com o que encontrei. Como vocês não conhecem o
 nosso contexto, cada item está escrito para ser entendido sozinho: o que fiz, o
 que eu esperava, o que aconteceu, o quanto pesa e o que eu precisaria ver
-corrigido. Toda a evidência está em [`evidencias/`](evidencias/) e cada defeito
-tem um teste automatizado que o reproduz (pasta
-[`cypress/e2e/known-defects/`](../cypress/e2e/known-defects/)).
+corrigido. Toda a evidência está em [`evidencias/`](evidencias/), e quase todo
+defeito tem um teste automatizado que o reproduz (pasta
+[`cypress/e2e/known-defects/`](../cypress/e2e/known-defects/)). A única exceção é o
+DEF-007, que depende de carga do ambiente e por isso fica documentado por evidência,
+sem um teste automatizado instável.
 
 Como não existe documento de requisitos, o "resultado esperado" de cada item vem
 das premissas que registrei na [estratégia de teste](02-estrategia-de-teste.md).
@@ -20,18 +22,18 @@ Onde a premissa é discutível, eu digo.
 
 ## Resumo
 
-| ID | Título | Tipo | Severidade | Frente | Bloqueia produção? |
-|----|--------|------|------------|--------|--------------------|
-| [DEF-003](#def-003) | Dado pessoal exposto sem autenticação | Bug de segurança | **Crítica** | Conta / dado pessoal | **Sim** |
-| [DEF-008](#def-008) | Login e dado pessoal trafegam sem HTTPS obrigatório | Bug de segurança | **Crítica** | Conta / infra | **Sim** |
-| [DEF-004](#def-004) | Enumeração de contas pelo e-mail | Bug de segurança | Alta | Conta / dado pessoal | **Sim** |
-| [DEF-009](#def-009) | `DEBUG=True` em produção expõe stacktrace e rotas internas | Bug de segurança | Alta | Infra / API | **Sim** |
-| [DEF-001](#def-001) | API responde sempre HTTP 200; código real fica no corpo | Bug / contrato | Alta | API | Sim |
-| [DEF-010](#def-010) | Carrinho aceita quantidade negativa (total negativo, pedido fecha) | Bug / regra de negócio | Alta | Carrinho / pedido | Sim |
-| [DEF-002](#def-002) | Respostas JSON com `Content-Type: text/html` | Bug / contrato | Média | API | Não* |
-| [DEF-005](#def-005) | Cadastro aceita e-mail inválido e senha de 1 caractere | Bug / regra faltando | Média | Conta | Não |
-| [DEF-006](#def-006) | Preço só como texto (`"Rs. 500"`), sem valor e moeda estruturados | Melhoria / risco | Baixa | Pedido / API | Não |
-| [DEF-007](#def-007) | Erros de carga voltam como página HTML (503), fora do contrato | Risco | Baixa | API | Não |
+| ID                  | Título                                                             | Tipo                   | Severidade  | Frente               | Bloqueia produção? |
+| ------------------- | ------------------------------------------------------------------ | ---------------------- | ----------- | -------------------- | ------------------ |
+| [DEF-003](#def-003) | Dado pessoal exposto sem autenticação                              | Bug de segurança       | **Crítica** | Conta / dado pessoal | **Sim**            |
+| [DEF-008](#def-008) | Login e dado pessoal trafegam sem HTTPS obrigatório                | Bug de segurança       | **Crítica** | Conta / infra        | **Sim**            |
+| [DEF-004](#def-004) | Enumeração de contas pelo e-mail                                   | Bug de segurança       | Alta        | Conta / dado pessoal | **Sim**            |
+| [DEF-009](#def-009) | `DEBUG=True` em produção expõe stacktrace e rotas internas         | Bug de segurança       | Alta        | Infra / API          | **Sim**            |
+| [DEF-001](#def-001) | API responde sempre HTTP 200; código real fica no corpo            | Bug / contrato         | Alta        | API                  | Sim                |
+| [DEF-010](#def-010) | Carrinho aceita quantidade negativa (total negativo, pedido fecha) | Bug / regra de negócio | Alta        | Carrinho / pedido    | Sim                |
+| [DEF-002](#def-002) | Respostas JSON com `Content-Type: text/html`                       | Bug / contrato         | Média       | API                  | Não*               |
+| [DEF-005](#def-005) | Cadastro aceita e-mail inválido e senha de 1 caractere             | Bug / regra faltando   | Média       | Conta                | Não                |
+| [DEF-006](#def-006) | Preço só como texto (`"Rs. 500"`), sem valor e moeda estruturados  | Melhoria / risco       | Baixa       | Pedido / API         | Não                |
+| [DEF-007](#def-007) | Erros de carga voltam como página HTML (503), fora do contrato     | Risco                  | Baixa       | API                  | Não                |
 
 \* DEF-002 não bloquearia sozinho, mas na prática anda junto com o DEF-001 e com
 a mesma correção.
@@ -44,6 +46,7 @@ endereçável depois. Priorizei a tabela por severidade, não por ordem de desco
 ---
 
 <a id="def-001"></a>
+
 ## DEF-001 — A API responde sempre HTTP 200 e esconde o código real no corpo
 
 - **Tipo:** bug de contrato
@@ -52,6 +55,7 @@ endereçável depois. Priorizei a tabela por severidade, não por ordem de desco
 - **Evidência:** [`evidencias/api/def-001-*.md`](evidencias/api/) · Teste: [`known-defects/def-001-http-status-semantics.cy.js`](../cypress/e2e/known-defects/def-001-http-status-semantics.cy.js)
 
 **Passos para reproduzir**
+
 1. `POST https://automationexercise.com/api/productsList` (método não suportado por esse recurso).
 2. Olhar o status HTTP da resposta e o corpo.
 
@@ -61,9 +65,11 @@ cliente saber o que aconteceu.
 
 **Resultado obtido**
 Status HTTP `200 OK`, e o erro real aparece só no corpo:
+
 ```json
-{"responseCode": 405, "message": "This request method is not supported."}
+{ "responseCode": 405, "message": "This request method is not supported." }
 ```
+
 O mesmo acontece com `PUT /brandsList` (405 no corpo, HTTP 200) e com
 `POST /searchProduct` sem parâmetro (400 no corpo, HTTP 200).
 
@@ -92,6 +98,7 @@ trazendo o detalhe; o status HTTP é que precisa ser verdadeiro.
 ---
 
 <a id="def-002"></a>
+
 ## DEF-002 — Respostas JSON chegam com `Content-Type: text/html`
 
 - **Tipo:** bug de contrato
@@ -100,6 +107,7 @@ trazendo o detalhe; o status HTTP é que precisa ser verdadeiro.
 - **Evidência:** [`evidencias/api/def-001-get-productslist.md`](evidencias/api/def-001-get-productslist.md) (cabeçalho) · Teste: [`known-defects/def-002-content-type.cy.js`](../cypress/e2e/known-defects/def-002-content-type.cy.js)
 
 **Passos para reproduzir**
+
 1. `GET https://automationexercise.com/api/productsList`.
 2. Ler o cabeçalho `Content-Type`.
 
@@ -124,6 +132,7 @@ baixo risco; normalmente anda junto com o DEF-001.
 ---
 
 <a id="def-003"></a>
+
 ## DEF-003 — Dado pessoal completo exposto sem autenticação
 
 - **Tipo:** bug de segurança
@@ -132,6 +141,7 @@ baixo risco; normalmente anda junto com o DEF-001.
 - **Evidência:** [`evidencias/api/def-003-pii-exposure.md`](evidencias/api/def-003-pii-exposure.md) · Teste: [`known-defects/def-003-exposicao-dado-pessoal.cy.js`](../cypress/e2e/known-defects/def-003-exposicao-dado-pessoal.cy.js)
 
 **Passos para reproduzir**
+
 1. Ter (ou criar) uma conta qualquer, por exemplo `qa_evid_...@example.com`.
 2. Sem nenhum login, token ou sessão, chamar:
    `GET https://automationexercise.com/api/getUserDetailByEmail?email=<e-mail da conta>`.
@@ -143,13 +153,24 @@ outra pessoa.
 
 **Resultado obtido**
 Devolve o perfil **completo**, só com o e-mail e sem autenticação nenhuma:
+
 ```json
-{"responseCode": 200, "user": {
-  "name": "QA_Evid", "email": "qa_evid_...@example.com",
-  "birth_day": "10", "birth_month": "5", "birth_year": "1990",
-  "address1": "Rua Ficticia 123", "address2": "Apt 1",
-  "company": "QA Co", "city": "Sampa", "state": "SP", "zipcode": "00000"
-}}
+{
+  "responseCode": 200,
+  "user": {
+    "name": "QA_Evid",
+    "email": "qa_evid_...@example.com",
+    "birth_day": "10",
+    "birth_month": "5",
+    "birth_year": "1990",
+    "address1": "Rua Ficticia 123",
+    "address2": "Apt 1",
+    "company": "QA Co",
+    "city": "Sampa",
+    "state": "SP",
+    "zipcode": "00000"
+  }
+}
 ```
 
 **Impacto para o negócio**
@@ -173,6 +194,7 @@ segurança comunicável à ANPD e ao titular (art. 48) se acontecer em produçã
 dado real.
 
 **Correção que eu exigiria (bloqueia produção)**
+
 1. O endpoint passa a exigir autenticação e autorização: só o próprio titular
    (ou um papel administrativo com base legal) acessa o perfil.
 2. Nunca retornar endereço, nascimento e documentos para quem não é o titular.
@@ -181,6 +203,7 @@ dado real.
 ---
 
 <a id="def-004"></a>
+
 ## DEF-004 — Enumeração de contas pelo e-mail
 
 - **Tipo:** bug de segurança
@@ -189,6 +212,7 @@ dado real.
 - **Evidência:** [`evidencias/api/def-003-pii-exposure.md`](evidencias/api/def-003-pii-exposure.md) (resposta 200 para conta existente) + resposta 404 para inexistente · Teste: [`known-defects/def-004-enumeracao-de-contas.cy.js`](../cypress/e2e/known-defects/def-004-enumeracao-de-contas.cy.js)
 
 **Passos para reproduzir**
+
 1. Chamar `getUserDetailByEmail` com um e-mail que tem conta.
 2. Chamar o mesmo com um e-mail que não tem conta.
 3. Comparar as respostas.
@@ -211,6 +235,7 @@ passo de uma campanha de phishing direcionada ou de fraude.
 tratamento sem base legal e sem segurança adequada.
 
 **Correção que eu exigiria (bloqueia produção)**
+
 1. Resolver junto com o DEF-003: com o endpoint autenticado, a enumeração some.
 2. Em cadastro e recuperação de senha, usar mensagem neutra que não confirme a
    existência da conta.
@@ -219,6 +244,7 @@ tratamento sem base legal e sem segurança adequada.
 ---
 
 <a id="def-005"></a>
+
 ## DEF-005 — Cadastro aceita e-mail inválido e senha de 1 caractere
 
 - **Tipo:** bug / regra de validação faltando
@@ -227,6 +253,7 @@ tratamento sem base legal e sem segurança adequada.
 - **Evidência:** [`evidencias/api/def-005-validacao-cadastro.md`](evidencias/api/def-005-validacao-cadastro.md)
 
 **Passos para reproduzir**
+
 1. `POST /api/createAccount` com `email=qa_bad_..._at_example.com` (sem `@`) e `password=1`.
 2. Conferir a resposta e depois consultar a conta.
 
@@ -251,14 +278,16 @@ link antes de ativar a conta.
 ---
 
 <a id="def-006"></a>
+
 ## DEF-006 — Preço só como texto (`"Rs. 500"`), sem valor e moeda estruturados
 
 - **Tipo:** melhoria / risco
 - **Severidade:** Baixa
 - **Frente:** Pedido e fatura / API
-- **Evidência:** [`evidencias/api/def-001-get-productslist.md`](evidencias/api/def-001-get-productslist.md) (campo `price`)
+- **Evidência:** [`evidencias/api/def-001-get-productslist.md`](evidencias/api/def-001-get-productslist.md) (campo `price`) · Teste: [`known-defects/def-006-preco-nao-numerico.cy.js`](../cypress/e2e/known-defects/def-006-preco-nao-numerico.cy.js)
 
 **Passos para reproduzir**
+
 1. `GET /api/productsList` e olhar o campo `price`.
 
 **Resultado esperado (premissa)**
@@ -281,6 +310,7 @@ para exibição, se quiser.
 ---
 
 <a id="def-007"></a>
+
 ## DEF-007 — Erros de carga voltam como página HTML (503), fora do contrato da API
 
 - **Tipo:** risco
@@ -288,6 +318,7 @@ para exibição, se quiser.
 - **Frente:** Contrato da API / infraestrutura
 
 **Passos para reproduzir**
+
 1. Chamar qualquer endpoint da API em um momento de pico.
 
 **Resultado obtido**
@@ -308,6 +339,7 @@ aceite.
 ---
 
 <a id="def-008"></a>
+
 ## DEF-008 — Login e dado pessoal trafegam sem HTTPS obrigatório
 
 - **Tipo:** bug de segurança
@@ -316,6 +348,7 @@ aceite.
 - **Evidência:** [`evidencias/api/def-008-login-e-pii-sem-https.md`](evidencias/api/def-008-login-e-pii-sem-https.md) · Teste: [`known-defects/def-008-login-sem-https.cy.js`](../cypress/e2e/known-defects/def-008-login-sem-https.cy.js)
 
 **Passos para reproduzir**
+
 1. Acessar `http://automationexercise.com/login` (HTTP puro, sem `s`).
 2. Enviar e-mail e senha pelo formulário por HTTP.
 3. Consultar `http://automationexercise.com/api/getUserDetailByEmail?email=...` por HTTP.
@@ -343,6 +376,7 @@ tratamento (art. 46). Criptografia em trânsito é medida básica esperada; a au
 dela, por si só, caracteriza tratamento inadequado.
 
 **Correção que eu exigiria (bloqueia produção)**
+
 1. Redirecionar todo HTTP para HTTPS (301) em todas as rotas, não só na raiz.
 2. Enviar `Strict-Transport-Security` com `max-age` longo e `includeSubDomains`.
 3. Marcar os cookies de sessão como `Secure`.
@@ -350,6 +384,7 @@ dela, por si só, caracteriza tratamento inadequado.
 ---
 
 <a id="def-009"></a>
+
 ## DEF-009 — `DEBUG=True` em produção expõe stacktrace e rotas internas
 
 - **Tipo:** bug de segurança (exposição de informação)
@@ -358,6 +393,7 @@ dela, por si só, caracteriza tratamento inadequado.
 - **Evidência:** [`evidencias/api/def-009-debug-true.md`](evidencias/api/def-009-debug-true.md) + captura [`evidencias/ui/def-debug-true-pagina-404.png`](evidencias/ui/def-debug-true-pagina-404.png) · Teste: [`known-defects/def-009-debug-exposto.cy.js`](../cypress/e2e/known-defects/def-009-debug-exposto.cy.js)
 
 **Passos para reproduzir**
+
 1. Acessar uma rota inexistente, ex.: `https://automationexercise.com/payment_done/-1`.
 
 **Resultado esperado**
@@ -371,8 +407,7 @@ modo exporia o stacktrace e trechos de código.
 
 **Impacto para o negócio**
 Entrega de graça o mapa interno da aplicação a um atacante — todas as rotas, a
-estrutura do projeto, e potencialmente variáveis de ambiente e stacktrace em erros
-500. É o primeiro passo de reconhecimento de qualquer ataque dirigido.
+estrutura do projeto, e potencialmente variáveis de ambiente e stacktrace em erros 500. É o primeiro passo de reconhecimento de qualquer ataque dirigido.
 
 **Risco à LGPD**
 Em um erro 500 durante uma operação com dado pessoal, o modo debug pode vazar esse
@@ -385,6 +420,7 @@ configuração, de baixíssimo custo.
 ---
 
 <a id="def-010"></a>
+
 ## DEF-010 — Carrinho aceita quantidade negativa (total negativo, pedido fecha)
 
 - **Tipo:** bug / regra de negócio
@@ -393,6 +429,7 @@ configuração, de baixíssimo custo.
 - **Evidência:** [`evidencias/api/def-010-quantidade-negativa.md`](evidencias/api/def-010-quantidade-negativa.md) + captura [`evidencias/ui/def-quantidade-negativa-revisao.png`](evidencias/ui/def-quantidade-negativa-revisao.png) · Teste: [`known-defects/def-010-quantidade-negativa.cy.js`](../cypress/e2e/known-defects/def-010-quantidade-negativa.cy.js)
 
 **Passos para reproduzir**
+
 1. Abrir a página de um produto, trocar a quantidade para `-3` e adicionar ao carrinho.
 2. Abrir o carrinho e seguir o checkout até o fim.
 

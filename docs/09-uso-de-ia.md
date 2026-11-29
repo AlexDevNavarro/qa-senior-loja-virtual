@@ -16,14 +16,14 @@ produtividade, com o QA no comando e assinando o resultado.
 
 Usei um assistente de IA com acesso ao terminal e ao repositório, nestas etapas:
 
-| Etapa | O que foi meu | Onde a IA acelerou |
-|---|---|---|
-| Entender o desafio e o sistema | Leitura, interpretação do escopo, definição do que importa | — |
-| Análise de risco e estratégia | Priorização das frentes, premissas, perguntas ao PO | Organizar o texto depois de eu definir o conteúdo |
-| Teste exploratório / caça aos defeitos | Decidir o que sondar na API e na tela, interpretar cada resposta | Rodar os `curl` e tabular as respostas |
-| Framework | Decisão de arquitetura (App Actions, isolamento, config por ambiente) | Escrever o boilerplate de cada camada a partir da minha decisão |
-| Specs | Definir o que cada teste prova | Escrever a repetição de estrutura dos specs |
-| Documentos | A tese de cada documento, o veredito, a defesa das decisões | Rascunho e formatação |
+| Etapa                                  | O que foi meu                                                         | Onde a IA acelerou                                              |
+| -------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Entender o desafio e o sistema         | Leitura, interpretação do escopo, definição do que importa            | —                                                               |
+| Análise de risco e estratégia          | Priorização das frentes, premissas, perguntas ao PO                   | Organizar o texto depois de eu definir o conteúdo               |
+| Teste exploratório / caça aos defeitos | Decidir o que sondar na API e na tela, interpretar cada resposta      | Rodar os `curl` e tabular as respostas                          |
+| Framework                              | Decisão de arquitetura (App Actions, isolamento, config por ambiente) | Escrever o boilerplate de cada camada a partir da minha decisão |
+| Specs                                  | Definir o que cada teste prova                                        | Escrever a repetição de estrutura dos specs                     |
+| Documentos                             | A tese de cada documento, o veredito, a defesa das decisões           | Rascunho e formatação                                           |
 
 A fronteira que respeitei: **IA não decide aceite, não decide severidade e não escolhe
 arquitetura.** Isso é julgamento, e julgamento é meu.

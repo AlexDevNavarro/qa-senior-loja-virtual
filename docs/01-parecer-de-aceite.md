@@ -68,13 +68,13 @@ incidente de privacidade ou um prejuízo financeiro.
 
 ## O que precisa ser corrigido antes de produção
 
-| Precisa antes de produção | Pode ficar para depois |
-|---|---|
+| Precisa antes de produção                                                              | Pode ficar para depois                                                                                     |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Proteger a consulta de dados do cliente (exigir login; só o dono vê os próprios dados) | Padronizar as respostas da API para o formato correto (hoje sempre dizem "deu certo" mesmo quando dá erro) |
-| Forçar o "cadeado" (HTTPS) em todo o site | Validar e-mail e senha no cadastro (hoje aceita e-mail sem "@" e senha de 1 caractere) |
-| Esconder o "mapa interno" nas telas de erro | Ajustes de formato de preço e de resposta sob carga |
-| Parar de confirmar, para estranhos, quais e-mails são clientes | |
-| Impedir pedido com valor negativo | |
+| Forçar o "cadeado" (HTTPS) em todo o site                                              | Validar e-mail e senha no cadastro (hoje aceita e-mail sem "@" e senha de 1 caractere)                     |
+| Esconder o "mapa interno" nas telas de erro                                            | Ajustes de formato de preço e de resposta sob carga                                                        |
+| Parar de confirmar, para estranhos, quais e-mails são clientes                         |                                                                                                            |
+| Impedir pedido com valor negativo                                                      |                                                                                                            |
 
 A lista completa, com evidência e passo a passo, está no
 [relatório de defeitos](03-relatorio-de-defeitos.md) que vai para a empresa
@@ -86,7 +86,7 @@ entregar.
 
 ## Como vou validar a correção quando ela voltar
 
-1. **Reteste dirigido dos dois bloqueantes.** Já existe um teste automatizado para
+1. **Reteste dirigido de cada bloqueante.** Já existe um teste automatizado para
    cada um; hoje ele falha de propósito. Quando a empresa corrigir, o teste passa a
    verde sozinho — essa é a prova objetiva de que foi resolvido, sem depender de
    "confia que arrumei".

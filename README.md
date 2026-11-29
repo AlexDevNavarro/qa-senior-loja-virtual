@@ -11,9 +11,9 @@ pensada para **outro QA do time manter** depois.
 > uso de IA):** mapa completo em [`docs/README.md`](docs/README.md). Decisões técnicas
 > em [`DECISOES.md`](DECISOES.md).
 
-**Estado da suíte (última execução contra o site real):** 28 testes verdes
-(3 smoke + 25 regressão, cobrindo as 14 APIs da lista) e 8 specs de defeito
-conhecido (13 testes) vermelhos de propósito — um por defeito ainda aberto no
+**Estado da suíte (última execução contra o site real):** 29 testes verdes
+(3 smoke + 26 regressão, cobrindo as 14 APIs da lista) e 9 specs de defeito
+conhecido (14 testes) vermelhos de propósito — um por defeito ainda aberto no
 [relatório](docs/03-relatorio-de-defeitos.md).
 
 ---
@@ -69,20 +69,20 @@ viria de `.env` ou do cofre do CI, nunca commitado.
 
 ## Scripts
 
-| Script | O que faz |
-|---|---|
-| `npm test` | portão verde: smoke + regressão (deve passar) |
-| `npm run test:all` | tudo, inclusive known-defects (então "falha" de propósito) |
-| `npm run test:smoke` | só o smoke |
-| `npm run test:regression` | só regressão |
-| `npm run test:api` | só o contrato de API |
-| `npm run test:known-defects` | reproduz os defeitos conhecidos (devem **falhar**) |
+| Script                       | O que faz                                                  |
+| ---------------------------- | ---------------------------------------------------------- |
+| `npm test`                   | portão verde: smoke + regressão (deve passar)              |
+| `npm run test:all`           | tudo, inclusive known-defects (então "falha" de propósito) |
+| `npm run test:smoke`         | só o smoke                                                 |
+| `npm run test:regression`    | só regressão                                               |
+| `npm run test:api`           | só o contrato de API                                       |
+| `npm run test:known-defects` | reproduz os defeitos conhecidos (devem **falhar**)         |
+| `npm run cy:open`            | modo interativo                                            |
+| `npm run lint`               | ESLint                                                     |
+| `npm run format`             | Prettier                                                   |
 
 > Filtro por tag ad-hoc (recorte que cruza pastas) continua disponível via
 > `@cypress/grep`, por exemplo `npx cypress run --env grepTags=@api`.
-| `npm run cy:open` | modo interativo |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
 
 ### Trocando de ambiente
 

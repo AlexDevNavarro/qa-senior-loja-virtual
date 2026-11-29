@@ -1,10 +1,10 @@
 # Evidencia - DEF-003 (CRITICO/LGPD): perfil pessoal completo retornado SEM autenticacao, so com o e-mail
 
 Capturado em: 2026-11-29 07:12:28 -03
-Requisicao:  GET https://automationexercise.com/api/getUserDetailByEmail?email=qa_evid_1795947142@example.com
+Requisicao: GET https://automationexercise.com/api/getUserDetailByEmail?email=qa_evid_1795947142@example.com
 
 ```http
-HTTP/2 200 
+HTTP/2 200
 content-type: text/html; charset=utf-8
 server: cloudflare
 

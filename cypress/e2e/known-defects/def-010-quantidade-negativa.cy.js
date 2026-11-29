@@ -24,9 +24,10 @@ describe('DEF-010 - quantidade negativa no carrinho', { tags: ['@known-defect'] 
         .invoke('text')
         .then((texto) => {
           const quantidade = Number(texto.trim());
-          expect(quantidade, 'a quantidade no carrinho nunca deveria ser negativa').to.be.greaterThan(
-            0
-          );
+          expect(
+            quantidade,
+            'a quantidade no carrinho nunca deveria ser negativa'
+          ).to.be.greaterThan(0);
         });
     });
   });

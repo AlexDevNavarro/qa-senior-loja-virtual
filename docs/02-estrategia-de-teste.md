@@ -14,43 +14,51 @@ Comecei pela API porque a tela e a API compartilham o mesmo back-end: um problem
 de contrato aparece em tudo que consome a API, e é mais barato de achar ali.
 
 ### 1º — Conta e dado pessoal (prioridade máxima)
+
 O maior risco não é a loja deixar de vender; é ela vazar dado de cliente. Para o
 Comitê, um incidente de privacidade é pior que uma indisponibilidade. Por isso
 essa frente vem primeiro, mesmo não sendo a mais "visível".
+
 - Exposição de dado pessoal sem autenticação.
 - Enumeração de contas (descobrir quem é cliente).
 - Validação de cadastro (e-mail e senha).
 - Ciclo de vida da conta: criar, logar, consultar, apagar.
 
-*(Confirmado e com evidência: dado pessoal exposto sem login (DEF-003), login e
+_(Confirmado e com evidência: dado pessoal exposto sem login (DEF-003), login e
 dados sem HTTPS (DEF-008), enumeração de contas (DEF-004) e cadastro sem validação
-de e-mail/senha (DEF-005).)*
+de e-mail/senha (DEF-005).)_
 
 ### 2º — Pedido e fatura
+
 É o que gera receita. Se a compra falha ou a fatura sai errada, a loja não cumpre
 o propósito e ainda gera disputa com o cliente.
+
 - Compra de ponta a ponta (conta pela API, compra pela tela).
 - Conferência de total e de fatura (bate com o que foi comprado?).
 - Pedido criado com o item e o valor certos.
 - Validação de regra de negócio no valor (quantidade/total).
 
-*(Confirmado: o carrinho aceita quantidade negativa e fecha o pedido com total
-negativo — DEF-010.)*
+_(Confirmado: o carrinho aceita quantidade negativa e fecha o pedido com total
+negativo — DEF-010.)_
 
 ### 3º — Contrato da API
+
 A "parte de trás". Não é visível ao cliente, mas é o que quebra integrações e
 monitoramento.
+
 - Status HTTP condizente com o resultado.
 - Formato e estrutura das respostas (schema).
 - Métodos que não deveriam ser aceitos.
 
-*(Confirmado: status HTTP e content-type fora do padrão (DEF-001, DEF-002), com a
+_(Confirmado: status HTTP e content-type fora do padrão (DEF-001, DEF-002), com a
 agravante de dois formatos diferentes de 405; e `DEBUG=True` em produção expondo as
-rotas internas (DEF-009). As 14 APIs da lista estão cobertas na suíte.)*
+rotas internas (DEF-009). As 14 APIs da lista estão cobertas na suíte.)_
 
 ### 4º — Carrinho entre visitante e conta
+
 Importante, mas o impacto de um erro aqui é menor e mais recuperável (o cliente
 refaz o carrinho).
+
 - Quantidade, total e remoção.
 - O que acontece com o carrinho do visitante quando ele entra e sai da conta.
 
@@ -62,14 +70,14 @@ A regra que sigo: **monto estado pela API (rápido e estável) e valido pela tel
 o que é de tela.** Testar tudo pela interface é lento e quebra à toa; testar tudo
 por API deixa passar o que o cliente realmente vê.
 
-| Testo por… | O quê | Por quê |
-|---|---|---|
-| **API** | Contrato (status, schema, métodos), ciclo de vida da conta, segurança de dado pessoal, validação de cadastro, busca de produto | É onde o risco mora e onde o teste é barato, determinístico e rápido. Segurança e contrato não têm "tela" para testar. |
-| **Tela** | Compra de ponta a ponta, login e mensagens de erro, carrinho (total, remoção), cadastro duplicado | É o que o cliente vê e faz. Aqui o valor está em confirmar que a jornada funciona de verdade no navegador. |
-| **Manual / exploratório** | Primeira passada em cada frente antes de automatizar, acessibilidade, layout, usabilidade do checkout, comportamento sob 503 | Coisas que dependem de julgamento humano ou que ainda não valem o custo de automação. Eu exploro a frente na mão primeiro, entendo o comportamento, e só depois automatizo o que é estável e repetível. |
+| Testo por…                | O quê                                                                                                                          | Por quê                                                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **API**                   | Contrato (status, schema, métodos), ciclo de vida da conta, segurança de dado pessoal, validação de cadastro, busca de produto | É onde o risco mora e onde o teste é barato, determinístico e rápido. Segurança e contrato não têm "tela" para testar.                                                                                  |
+| **Tela**                  | Compra de ponta a ponta, login e mensagens de erro, carrinho (total, remoção), cadastro duplicado                              | É o que o cliente vê e faz. Aqui o valor está em confirmar que a jornada funciona de verdade no navegador.                                                                                              |
+| **Manual / exploratório** | Primeira passada em cada frente antes de automatizar, acessibilidade, layout, usabilidade do checkout, comportamento sob 503   | Coisas que dependem de julgamento humano ou que ainda não valem o custo de automação. Eu exploro a frente na mão primeiro, entendo o comportamento, e só depois automatizo o que é estável e repetível. |
 
 **Por que a compra é por tela e não por API:** a frente 1 do escopo pede
-explicitamente a compra *pela tela*, e faz sentido — é a jornada real do cliente.
+explicitamente a compra _pela tela_, e faz sentido — é a jornada real do cliente.
 Então a conta nasce pela API (não quero gastar 30 segundos cadastrando pela tela em
 todo teste), mas a compra em si é clicada, porque é isso que o cliente faz.
 
@@ -131,6 +139,7 @@ Sem requisitos, assumi o seguinte. Está tudo aqui para o PO contestar.
 ## 5. Como a estratégia vira automação
 
 A tradução dessas prioridades para a suíte está em três camadas:
+
 - **Smoke** — caminhos críticos mínimos, roda antes de tudo.
 - **Regressão** — uma pasta por frente, na ordem de prioridade acima.
 - **Defeitos conhecidos** — um teste por defeito aberto, que falha de propósito até

@@ -67,19 +67,25 @@ isso como requisito de projeto, não como detalhe:
 ## Como esta suíte entra no processo de entrega
 
 **Quando roda:**
-- **Smoke** em todo PR e a cada push — é rápido e corta problema cedo.
-- **Regressão completa** no merge para a branch principal e antes de cada aceite de
-  entrega da empresa.
-- **Defeitos conhecidos** junto da regressão, mas lidos ao contrário: aqui "verde" é
-  que chama atenção (defeito foi corrigido → promover o teste para regressão).
+
+- **Smoke + lint** em todo PR e a cada push — é o gate rápido, corta problema cedo.
+- **Regressão completa:** neste repositório ela roda **sob demanda** (`workflow_dispatch`
+  no CI), de propósito — o alvo é um site público e instável, e eu não quero travar um
+  PR por causa de um 503 de terceiros. Num ambiente controlado (o cenário real do time),
+  ela rodaria no merge para a branch principal e antes de cada aceite de entrega.
+- **Defeitos conhecidos:** execução à parte (`npm run test:known-defects`), **fora do
+  gate** — eles falham de propósito. São lidos ao contrário: aqui "verde" é que chama
+  atenção (defeito corrigido → promover o teste para regressão).
 
 **O que bloqueia uma entrega:**
+
 - Qualquer teste de **smoke** vermelho bloqueia na hora.
 - **Regressão** vermelha bloqueia o aceite daquela entrega até entender a causa.
 - Teste de **defeito conhecido** continuar vermelho **não** bloqueia (é o esperado);
   ele só vira bloqueio depois de corrigido, se regredir.
 
 **Como o time trata teste instável:**
+
 - Teste que falha sem defeito real é tratado como **bug da suíte**, com a mesma
   prioridade de um bug de produto. Flaky que ninguém conserta mina a confiança na
   suíte inteira.
@@ -103,6 +109,7 @@ verde com a API devolvendo 200 para um erro — isso dá um falso senso de que o
 está ok, e um QA desatento vai achar que está tudo certo."
 
 **Minha defesa:** são dois papéis diferentes e os dois precisam existir.
+
 - A **regressão** serve para detectar **mudança não intencional**. Ela congela o
   comportamento atual para me avisar se algo mudou sem querer. Se eu colocasse a
   expectativa correta ali, a regressão ficaria permanentemente vermelha e perderia a

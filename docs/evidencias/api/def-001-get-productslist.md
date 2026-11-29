@@ -1,10 +1,10 @@
 # Evidencia - DEF-001 baseline: GET /productsList (HTTP 200, responseCode 200 no corpo)
 
 Capturado em: 2026-11-29 07:12:22 -03
-Requisicao:  GET https://automationexercise.com/api/productsList
+Requisicao: GET https://automationexercise.com/api/productsList
 
 ```http
-HTTP/2 200 
+HTTP/2 200
 content-type: text/html; charset=utf-8
 server: cloudflare
 
