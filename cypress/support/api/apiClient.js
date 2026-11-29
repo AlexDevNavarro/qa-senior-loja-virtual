@@ -51,8 +51,10 @@ export const api = {
 
   // Conta
   createAccount: (user) => request('POST', '/createAccount', user),
+  updateAccount: (user) => request('PUT', '/updateAccount', user),
   deleteAccount: (email, password) => request('DELETE', '/deleteAccount', { email, password }),
   verifyLogin: (email, password) => request('POST', '/verifyLogin', { email, password }),
+  verifyLoginRaw: (form) => request('POST', '/verifyLogin', form),
   getUserByEmail: (email) =>
     request('GET', `/getUserDetailByEmail?email=${encodeURIComponent(email)}`),
 
