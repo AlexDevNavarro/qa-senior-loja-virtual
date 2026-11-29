@@ -1,0 +1,7 @@
+{
+  "baseUrl": "https://www.automationexercise.com",
+  "apiUrl": "https://www.automationexercise.com/api",
+  "accountPrefix": "QA_",
+  "emailDomain": "example.com",
+  "currency": "Rs."
+}
