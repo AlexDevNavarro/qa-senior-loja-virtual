@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Base de automacao de QA para a loja virtual (automationexercise.com): smoke, regressao, contrato de API e defeitos conhecidos.",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "cy:open": "cypress open",
     "test": "cypress run --spec 'cypress/e2e/smoke/**/*.cy.js,cypress/e2e/regression/**/*.cy.js'",
