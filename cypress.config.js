@@ -33,11 +33,26 @@ module.exports = defineConfig({
   video: true,
   screenshotOnRunFailure: true,
   watchForFileChanges: false,
+  blockHosts: [
+    '*.googlesyndication.com',
+    '*.doubleclick.net',
+    '*.google-analytics.com',
+    '*.googletagmanager.com',
+    '*.googletagservices.com',
+    '*.adtrafficquality.google',
+    'fundingchoicesmessages.google.com',
+  ],
   e2e: {
     setupNodeEvents(on, config) {
       // eslint-disable-next-line global-require
       const { validateSchema } = require('./cypress/support/api/schemaValidator');
-      on('task', { validateSchema });
+      on('task', {
+        validateSchema,
+        log(message) {
+          console.log(message);
+          return null;
+        },
+      });
 
       const target = config.env.configFile || 'production';
       const envConfig = loadEnvironmentConfig(target);
