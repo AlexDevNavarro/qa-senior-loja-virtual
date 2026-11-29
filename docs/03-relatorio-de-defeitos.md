@@ -22,10 +22,13 @@ Onde a premissa é discutível, eu digo.
 
 | ID | Título | Tipo | Severidade | Frente | Bloqueia produção? |
 |----|--------|------|------------|--------|--------------------|
-| [DEF-001](#def-001) | API responde sempre HTTP 200; código real fica no corpo | Bug / contrato | Alta | API | Sim |
-| [DEF-002](#def-002) | Respostas JSON com `Content-Type: text/html` | Bug / contrato | Média | API | Não* |
 | [DEF-003](#def-003) | Dado pessoal exposto sem autenticação | Bug de segurança | **Crítica** | Conta / dado pessoal | **Sim** |
+| [DEF-008](#def-008) | Login e dado pessoal trafegam sem HTTPS obrigatório | Bug de segurança | **Crítica** | Conta / infra | **Sim** |
 | [DEF-004](#def-004) | Enumeração de contas pelo e-mail | Bug de segurança | Alta | Conta / dado pessoal | **Sim** |
+| [DEF-009](#def-009) | `DEBUG=True` em produção expõe stacktrace e rotas internas | Bug de segurança | Alta | Infra / API | **Sim** |
+| [DEF-001](#def-001) | API responde sempre HTTP 200; código real fica no corpo | Bug / contrato | Alta | API | Sim |
+| [DEF-010](#def-010) | Carrinho aceita quantidade negativa (total negativo, pedido fecha) | Bug / regra de negócio | Alta | Carrinho / pedido | Sim |
+| [DEF-002](#def-002) | Respostas JSON com `Content-Type: text/html` | Bug / contrato | Média | API | Não* |
 | [DEF-005](#def-005) | Cadastro aceita e-mail inválido e senha de 1 caractere | Bug / regra faltando | Média | Conta | Não |
 | [DEF-006](#def-006) | Preço só como texto (`"Rs. 500"`), sem valor e moeda estruturados | Melhoria / risco | Baixa | Pedido / API | Não |
 | [DEF-007](#def-007) | Erros de carga voltam como página HTML (503), fora do contrato | Risco | Baixa | API | Não |
@@ -33,9 +36,10 @@ Onde a premissa é discutível, eu digo.
 \* DEF-002 não bloquearia sozinho, mas na prática anda junto com o DEF-001 e com
 a mesma correção.
 
-**Dois defeitos bloqueiam produção, e os dois são de dado pessoal (DEF-003 e
-DEF-004).** O resto é qualidade de contrato e de validação, importante mas
-endereçável depois.
+**Cinco defeitos bloqueiam produção; quatro deles são de segurança/dado pessoal
+(DEF-003, DEF-008, DEF-004, DEF-009) e um é de regra de negócio no valor do pedido
+(DEF-010).** O resto é qualidade de contrato e de validação, importante mas
+endereçável depois. Priorizei a tabela por severidade, não por ordem de descoberta.
 
 ---
 
@@ -62,6 +66,15 @@ Status HTTP `200 OK`, e o erro real aparece só no corpo:
 ```
 O mesmo acontece com `PUT /brandsList` (405 no corpo, HTTP 200) e com
 `POST /searchProduct` sem parâmetro (400 no corpo, HTTP 200).
+
+Há ainda uma **inconsistência interna**: nos métodos errados que estão na lista
+oficial, a API devolve HTTP 200 + `{"responseCode": 405}`; mas em métodos que a
+lista não documenta (ex.: `GET /createAccount`, `GET /deleteAccount`), o framework
+responde o HTTP 405 **nativo e correto**, com outro formato de corpo
+(`{"detail": "Method \"GET\" not allowed."}`). Ou seja, a mesma situação ("método
+não permitido") tem dois contratos diferentes — o cliente não tem como tratar de
+forma consistente. Isso está mapeado no teste
+[`metodos-nao-aceitos.cy.js`](../cypress/e2e/regression/api-contract/metodos-nao-aceitos.cy.js).
 
 **Impacto para o negócio**
 Qualquer sistema que consome essa API (um ERP, um gateway, um parceiro, o nosso
@@ -144,6 +157,13 @@ Qualquer pessoa na internet, com um e-mail, recupera nome, data de nascimento e
 endereço do titular. Combinado com o DEF-004 (descobrir quais e-mails têm conta),
 isso permite montar uma base de clientes com dado pessoal. Além do risco de
 fraude e engenharia social contra o cliente, é exposição de imagem para a loja.
+
+Vale notar que **não é falta de mecanismo de autenticação no sistema** — as
+operações de escrita da mesma conta exigem a senha (`PUT /updateAccount` e
+`DELETE /deleteAccount` devolvem 404 "Account not found!" quando a senha está
+errada, comportamento que validei). É justamente a **leitura** do perfil que não
+pede nada. Essa inconsistência mostra que proteger o endpoint é viável e esperado,
+e torna o defeito ainda mais claro.
 
 **Risco à LGPD**
 Dado pessoal (e dado que, cruzado, identifica a pessoa) sendo entregue sem
@@ -287,10 +307,122 @@ aceite.
 
 ---
 
+<a id="def-008"></a>
+## DEF-008 — Login e dado pessoal trafegam sem HTTPS obrigatório
+
+- **Tipo:** bug de segurança
+- **Severidade:** **Crítica**
+- **Frente:** Conta e dado pessoal / infraestrutura
+- **Evidência:** [`evidencias/api/def-008-login-e-pii-sem-https.md`](evidencias/api/def-008-login-e-pii-sem-https.md) · Teste: [`known-defects/def-008-login-sem-https.cy.js`](../cypress/e2e/known-defects/def-008-login-sem-https.cy.js)
+
+**Passos para reproduzir**
+1. Acessar `http://automationexercise.com/login` (HTTP puro, sem `s`).
+2. Enviar e-mail e senha pelo formulário por HTTP.
+3. Consultar `http://automationexercise.com/api/getUserDetailByEmail?email=...` por HTTP.
+
+**Resultado esperado**
+Todo o site deveria forçar HTTPS: a URL HTTP redireciona (301/308) para HTTPS antes
+de qualquer dado trafegar, e o servidor envia o cabeçalho `Strict-Transport-Security`
+(HSTS). Credencial e dado pessoal nunca podem andar em texto puro.
+
+**Resultado obtido**
+Só a raiz `/` redireciona para HTTPS. As rotas `/login`, `/products` e as de API
+respondem **HTTP 200 em texto puro**. O `POST` de login por HTTP retorna `302` com um
+`sessionid` válido — ou seja, dá para autenticar inteiramente sem TLS. O
+`getUserDetailByEmail` devolve o perfil por HTTP. **Não há cabeçalho HSTS.**
+
+**Impacto para o negócio**
+Em qualquer rede não confiável (Wi-Fi público, rede corporativa comprometida), um
+intermediário lê e-mail, senha, cookie de sessão e dado pessoal do cliente em
+trânsito. Com o `sessionid` capturado, sequestra a sessão. É o caminho clássico de
+roubo de conta e de dado.
+
+**Risco à LGPD**
+Dado pessoal trafegando sem criptografia fere diretamente o dever de segurança do
+tratamento (art. 46). Criptografia em trânsito é medida básica esperada; a ausência
+dela, por si só, caracteriza tratamento inadequado.
+
+**Correção que eu exigiria (bloqueia produção)**
+1. Redirecionar todo HTTP para HTTPS (301) em todas as rotas, não só na raiz.
+2. Enviar `Strict-Transport-Security` com `max-age` longo e `includeSubDomains`.
+3. Marcar os cookies de sessão como `Secure`.
+
+---
+
+<a id="def-009"></a>
+## DEF-009 — `DEBUG=True` em produção expõe stacktrace e rotas internas
+
+- **Tipo:** bug de segurança (exposição de informação)
+- **Severidade:** Alta
+- **Frente:** Infraestrutura / API
+- **Evidência:** [`evidencias/api/def-009-debug-true.md`](evidencias/api/def-009-debug-true.md) + captura [`evidencias/ui/def-debug-true-pagina-404.png`](evidencias/ui/def-debug-true-pagina-404.png) · Teste: [`known-defects/def-009-debug-exposto.cy.js`](../cypress/e2e/known-defects/def-009-debug-exposto.cy.js)
+
+**Passos para reproduzir**
+1. Acessar uma rota inexistente, ex.: `https://automationexercise.com/payment_done/-1`.
+
+**Resultado esperado**
+Página de erro genérica (404/500), sem detalhe interno.
+
+**Resultado obtido**
+Página de erro do Django com `DEBUG=True`: lista a **URLconf completa** (todas as 33
+rotas, incluindo as de API), o módulo `automation_exercise.urls` e a mensagem
+"You're seeing this error because you have `DEBUG = True`". Em erros 500, o mesmo
+modo exporia o stacktrace e trechos de código.
+
+**Impacto para o negócio**
+Entrega de graça o mapa interno da aplicação a um atacante — todas as rotas, a
+estrutura do projeto, e potencialmente variáveis de ambiente e stacktrace em erros
+500. É o primeiro passo de reconhecimento de qualquer ataque dirigido.
+
+**Risco à LGPD**
+Em um erro 500 durante uma operação com dado pessoal, o modo debug pode vazar esse
+dado no stacktrace. Indiretamente, amplia a superfície de um incidente.
+
+**Correção que eu exigiria (bloqueia produção)**
+Definir `DEBUG=False` em produção e configurar páginas de erro próprias. É mudança de
+configuração, de baixíssimo custo.
+
+---
+
+<a id="def-010"></a>
+## DEF-010 — Carrinho aceita quantidade negativa (total negativo, pedido fecha)
+
+- **Tipo:** bug / regra de negócio
+- **Severidade:** Alta
+- **Frente:** Carrinho / pedido
+- **Evidência:** [`evidencias/api/def-010-quantidade-negativa.md`](evidencias/api/def-010-quantidade-negativa.md) + captura [`evidencias/ui/def-quantidade-negativa-revisao.png`](evidencias/ui/def-quantidade-negativa-revisao.png) · Teste: [`known-defects/def-010-quantidade-negativa.cy.js`](../cypress/e2e/known-defects/def-010-quantidade-negativa.cy.js)
+
+**Passos para reproduzir**
+1. Abrir a página de um produto, trocar a quantidade para `-3` e adicionar ao carrinho.
+2. Abrir o carrinho e seguir o checkout até o fim.
+
+**Resultado esperado**
+O sistema recusa quantidade menor que 1. A quantidade e o total nunca ficam negativos.
+
+**Resultado obtido**
+A requisição `add_to_cart/<id>?quantity=-3` é aceita (HTTP 200). O carrinho mostra
+quantidade negativa e **total de linha `Rs. -1000`**; a revisão do pedido mostra
+**"Total Amount: Rs. -1000"**; e o fluxo conclui em `/payment_done/-1000`. Ou seja, o
+pedido é aceito com valor negativo.
+
+**Impacto para o negócio**
+Falta de validação de regra de negócio no valor do pedido. Dependendo de como um
+sistema financeiro consuma esses pedidos, um total negativo vira crédito, estorno ou
+inconsistência contábil. Mesmo sem integração financeira, é um pedido inválido que o
+sistema aceita e registra.
+
+**Sugestão de correção**
+Validar a quantidade no servidor (inteiro ≥ 1) antes de montar o carrinho e antes de
+fechar o pedido, recusando qualquer valor fora da faixa. Não confiar em validação só
+no campo da tela.
+
+---
+
 ## Nota sobre reprodutibilidade
 
-Todos os itens de API foram capturados com `curl` (arquivos em
-[`evidencias/api/`](evidencias/api/)) e têm um teste em
+Os itens de API foram capturados com `curl` (arquivos em
+[`evidencias/api/`](evidencias/api/)); os de tela têm captura em
+[`evidencias/ui/`](evidencias/ui/). Cada defeito tem um teste em
 [`cypress/e2e/known-defects/`](../cypress/e2e/known-defects/) que falha enquanto
 o defeito existir. Para reproduzir os defeitos de uma vez:
 

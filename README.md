@@ -1,5 +1,7 @@
 # QA Sênior — Base de automação da loja virtual
 
+[![CI](https://github.com/AlexDevNavarro/qa-senior-loja-virtual/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexDevNavarro/qa-senior-loja-virtual/actions/workflows/ci.yml)
+
 Base de automação de testes para a loja virtual usada no desafio
 ([automationexercise.com](https://www.automationexercise.com)). A suíte cobre o
 caminho de compra, conta e dados pessoais, carrinho e o contrato da API, e é
@@ -9,9 +11,10 @@ pensada para **outro QA do time manter** depois.
 > uso de IA):** mapa completo em [`docs/README.md`](docs/README.md). Decisões técnicas
 > em [`DECISOES.md`](DECISOES.md).
 
-**Estado da suíte (última execução contra o site real):** 14 testes verdes
-(3 smoke + 11 regressão) e 8 testes de defeito conhecido vermelhos de propósito —
-um por defeito ainda aberto no [relatório](docs/03-relatorio-de-defeitos.md).
+**Estado da suíte (última execução contra o site real):** 28 testes verdes
+(3 smoke + 25 regressão, cobrindo as 14 APIs da lista) e 8 specs de defeito
+conhecido (13 testes) vermelhos de propósito — um por defeito ainda aberto no
+[relatório](docs/03-relatorio-de-defeitos.md).
 
 ---
 

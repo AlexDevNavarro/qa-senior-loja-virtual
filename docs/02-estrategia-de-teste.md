@@ -22,7 +22,9 @@ essa frente vem primeiro, mesmo não sendo a mais "visível".
 - Validação de cadastro (e-mail e senha).
 - Ciclo de vida da conta: criar, logar, consultar, apagar.
 
-*(Confirmado: os dois primeiros itens estão quebrados — DEF-003 e DEF-004.)*
+*(Confirmado e com evidência: dado pessoal exposto sem login (DEF-003), login e
+dados sem HTTPS (DEF-008), enumeração de contas (DEF-004) e cadastro sem validação
+de e-mail/senha (DEF-005).)*
 
 ### 2º — Pedido e fatura
 É o que gera receita. Se a compra falha ou a fatura sai errada, a loja não cumpre
@@ -30,6 +32,10 @@ o propósito e ainda gera disputa com o cliente.
 - Compra de ponta a ponta (conta pela API, compra pela tela).
 - Conferência de total e de fatura (bate com o que foi comprado?).
 - Pedido criado com o item e o valor certos.
+- Validação de regra de negócio no valor (quantidade/total).
+
+*(Confirmado: o carrinho aceita quantidade negativa e fecha o pedido com total
+negativo — DEF-010.)*
 
 ### 3º — Contrato da API
 A "parte de trás". Não é visível ao cliente, mas é o que quebra integrações e
@@ -38,7 +44,9 @@ monitoramento.
 - Formato e estrutura das respostas (schema).
 - Métodos que não deveriam ser aceitos.
 
-*(Confirmado: status HTTP e content-type estão fora do padrão — DEF-001 e DEF-002.)*
+*(Confirmado: status HTTP e content-type fora do padrão (DEF-001, DEF-002), com a
+agravante de dois formatos diferentes de 405; e `DEBUG=True` em produção expondo as
+rotas internas (DEF-009). As 14 APIs da lista estão cobertas na suíte.)*
 
 ### 4º — Carrinho entre visitante e conta
 Importante, mas o impacto de um erro aqui é menor e mais recuperável (o cliente
@@ -105,6 +113,9 @@ sigo pela premissa (seção 4).
 Sem requisitos, assumi o seguinte. Está tudo aqui para o PO contestar.
 
 - **Dado pessoal exige autenticação**, e cada um só vê os próprios dados.
+- **Todo o tráfego é por HTTPS** (HTTP redireciona), credencial e dado nunca em texto puro.
+- **Páginas de erro não vazam detalhe interno** (produção roda com debug desligado).
+- **Quantidade de item é inteiro ≥ 1**; o pedido nunca tem total negativo.
 - **Status HTTP deve refletir o resultado** (200/201 sucesso, 4xx erro de cliente,
   5xx erro de servidor); o código no corpo é detalhe adicional, não substituto.
 - **Respostas JSON usam `Content-Type: application/json`.**

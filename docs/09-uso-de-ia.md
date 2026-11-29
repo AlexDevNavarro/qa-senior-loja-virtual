@@ -91,6 +91,13 @@ contra o site) e simplifiquei texto que saiu prolixo.
 - **Rodei a suíte inteira** contra o site real e confirmei o resultado esperado de cada
   camada: smoke e regressão verdes, defeitos conhecidos vermelhos pelo motivo certo.
   Nada aqui é código que "deveria funcionar" — funciona, e eu vi funcionar.
+- **Fiz uma segunda passada de auditoria, mais funda**, depois da primeira entrega. Eu
+  decidi o que valia sondar (tráfego sem HTTPS, páginas de erro, quantidade fora de
+  faixa, as 14 APIs da lista) e interpretei cada resposta; a IA só executou as sondagens
+  e tabulou. Essa passada achou três defeitos que faltavam — login/PII sem HTTPS,
+  `DEBUG=True` em produção e o pedido com total negativo — e completou a cobertura das
+  APIs. É o tipo de profundidade que não sai de um prompt genérico: sai de saber onde
+  procurar.
 - **Validei cada defeito com evidência real** (`curl`), e descartei o que eu não
   conseguia provar. Preferi menos defeitos, todos sólidos.
 - **Reescrevi os documentos na minha voz** e cortei o que estava genérico. O veredito de

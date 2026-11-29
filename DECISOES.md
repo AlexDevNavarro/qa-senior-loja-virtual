@@ -12,10 +12,13 @@ Priorizei pela pergunta que o gestor realmente tem: **dá para liberar a loja se
 colocar o cliente ou o Comitê em risco?** Isso me levou a esta ordem:
 
 1. **Segurança e dado pessoal primeiro.** O pior desfecho para o CPB não é a loja
-   ficar fora do ar; é vazar dado de cliente. Fui atrás disso antes de tudo, achei os
-   dois defeitos bloqueantes (DEF-003 e DEF-004) e montei o reteste automático deles.
+   ficar fora do ar; é vazar dado de cliente. Fui atrás disso antes de tudo e achei o
+   grosso dos bloqueantes: dado pessoal sem login (DEF-003), login e dados sem HTTPS
+   (DEF-008), enumeração de contas (DEF-004) e `DEBUG=True` em produção (DEF-009) —
+   todos com reteste automático.
 2. **Contrato de API em seguida.** Tela e API dividem o mesmo back-end, e um problema
    de contrato contamina tudo que consome a API. Era barato achar e de alto alcance.
+   Cobri as 14 APIs da lista, inclusive os métodos que não deveriam ser aceitos.
 3. **Compra de ponta a ponta.** É a razão de a loja existir; garanti que funciona com
    um teste real, do carrinho à confirmação.
 4. **Fundação da automação bem feita.** Investi em config por ambiente, App Actions,
@@ -34,8 +37,8 @@ colocar o cliente ou o Comitê em risco?** Isso me levou a esta ordem:
   e validação pela tela; o cadastro visual campo a campo tem custo alto e baixo risco
   incremental. Registrado como próximo passo.
 - **Mais frentes no relatório de defeitos.** "Item sem evidência não conta", então só
-  reportei o que consegui provar com request/response real. Preferi sete defeitos
-  sólidos a vinte palpites.
+  reportei o que consegui provar com request/response ou captura de tela real. Preferi
+  dez defeitos sólidos e reproduzíveis a vinte palpites.
 
 ---
 
